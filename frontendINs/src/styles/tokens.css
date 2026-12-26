@@ -1,0 +1,70 @@
+:root {
+  --color-bg: #ffffff;
+  --color-surface: #fafafa;
+  --color-surface-elevated: #ffffff;
+  --color-auth-backdrop: #f1f5f9;
+  --color-fg: #0f172a;
+  --color-muted: #64748b;
+  --color-border: #e2e8f0;
+  --color-brand: #0095f6;
+  --color-brand-hover: #0074cc;
+  --color-brand-fg: #ffffff;
+  --color-cta: #0f172a;
+  --color-cta-fg: #ffffff;
+  --color-danger: #ef4444;
+  --color-danger-fg: #ffffff;
+  --color-story-start: #f59e0b;
+  --color-story-mid: #ec4899;
+  --color-story-end: #8b5cf6;
+
+  --glass-bg: linear-gradient(135deg, rgb(255 255 255 / 0.72), rgb(255 255 255 / 0.45));
+  --glass-border: rgb(255 255 255 / 0.65);
+  --glass-pill: linear-gradient(180deg, rgb(255 255 255 / 0.9), rgb(241 245 249 / 0.65));
+  --glass-shadow:
+    0 12px 32px -8px rgb(15 23 42 / 0.16),
+    inset 0 1px 1px rgb(255 255 255 / 0.85),
+    inset 0 -1px 1px rgb(15 23 42 / 0.05);
+  --sheet-hue-bg:
+    radial-gradient(ellipse 80% 45% at 20% 0%, rgb(244 63 94 / 0.18), transparent),
+    radial-gradient(ellipse 70% 40% at 85% 0%, rgb(251 146 60 / 0.16), transparent), #ffffff;
+
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-full: 9999px;
+
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.08);
+}
+
+.dark {
+  --color-bg: #0a0a0a;
+  --color-surface: #141414;
+  --color-surface-elevated: #1c1c1e;
+  --color-auth-backdrop: #0b111e;
+  --color-fg: #f8fafc;
+  --color-muted: #94a3b8;
+  --color-border: #262626;
+  --color-brand: #0095f6;
+  --color-brand-hover: #1aa3ff;
+  --color-brand-fg: #ffffff;
+  --color-cta: #f1f5f9;
+  --color-cta-fg: #0a0a0a;
+  --color-danger: #f87171;
+  --color-danger-fg: #0a0a0a;
+
+  --glass-bg: linear-gradient(135deg, rgb(32 32 36 / 0.75), rgb(20 20 24 / 0.55));
+  --glass-border: rgb(255 255 255 / 0.14);
+  --glass-pill: linear-gradient(180deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.06));
+  --glass-shadow:
+    0 12px 32px -8px rgb(0 0 0 / 0.55),
+    inset 0 1px 1px rgb(255 255 255 / 0.2),
+    inset 0 -1px 1px rgb(0 0 0 / 0.3);
+  --sheet-hue-bg:
+    radial-gradient(circle at 25% 0%, rgb(139 92 246 / 0.26), transparent 55%),
+    radial-gradient(circle at 80% 0%, rgb(59 130 246 / 0.2), transparent 50%), #141414;
+
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.4);
+  --shadow-md: 0 4px 16px -2px rgb(0 0 0 / 0.5);
+}
