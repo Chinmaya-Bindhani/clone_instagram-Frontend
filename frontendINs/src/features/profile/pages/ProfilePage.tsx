@@ -1,10 +1,21 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { Film, Grid3X3, Plus, UserPlus, UserSquare2 } from 'lucide-react';
+import {
+  Check,
+  Copy,
+  Film,
+  Grid3X3,
+  Layers,
+  Plus,
+  UserPlus,
+  UserSquare2,
+  X,
+} from 'lucide-react';
 import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Avatar, Button, EmptyState, Skeleton } from '@/components';
 import { AuthPromptSheet } from '@/features/auth/components/AuthPromptSheet';
 import { useCurrentUser } from '@/features/auth/hooks/useAuth';
+import { usePostsQuery } from '@/features/post/hooks/usePosts';
 import { cn } from '@/lib/utils';
 
 const PROFILE_TABS = [
@@ -17,7 +28,9 @@ export default function ProfilePage() {
   const { username } = useParams();
   const navigate = useNavigate();
   const { data: user, isPending } = useCurrentUser();
+  const { data: allPosts = [], isPending: postsPending } = usePostsQuery();
   const [activeTab, setActiveTab] = useState<(typeof PROFILE_TABS)[number]['id']>('posts');
+  const [shareOpen, setShareOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [authDismissed, setAuthDismissed] = useState(false);
 
@@ -51,9 +64,39 @@ export default function ProfilePage() {
 
   const isOwnProfile = !username || username === 'me' || username === user.username;
   const displayUsername = isOwnProfile ? user.username : username;
+  const shareUrl = `${window.location.origin}/profile/${encodeURIComponent(displayUsername)}`;
+
+  const userPosts = allPosts.filter((post) =>
+    isOwnProfile
+      ? String(post.author.id) === user.id ||
+        post.author.username === user.username ||
+        post.author.username === user.email
+      : post.author.username === displayUsername,
+  );
+
+  const tabPosts =
+    activeTab === 'posts'
+      ? userPosts
+      : activeTab === 'reels'
+        ? userPosts.filter((post) => post.media.some((item) => item.kind === 'video'))
+        : [];
+
+  const handleCopyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+    } catch {
+      const input = document.createElement('input');
+      input.value = shareUrl;
+      document.body.appendChild(input);
+      input.select();
+      document.execCommand('copy');
+      document.body.removeChild(input);
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
 
   const handleShareProfile = async () => {
-    const shareUrl = `${window.location.origin}/profile/${encodeURIComponent(displayUsername)}`;
     if (typeof navigator.share === 'function') {
       try {
         await navigator.share({
@@ -67,13 +110,11 @@ export default function ProfilePage() {
       }
     }
 
-    await navigator.clipboard?.writeText(shareUrl);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    setShareOpen(true);
   };
 
   const stats = [
-    { label: 'posts', value: 0 },
+    { label: 'posts', value: userPosts.length },
     { label: 'followers', value: 0 },
     { label: 'following', value: 0 },
   ];
@@ -130,7 +171,7 @@ export default function ProfilePage() {
             onClick={handleShareProfile}
             className="min-h-9 flex-1 rounded-lg bg-surface px-3 text-sm font-semibold text-fg transition-colors hover:bg-border/40"
           >
-            {copied ? 'Link copied' : 'Share profile'}
+            Share profile
           </motion.button>
           <motion.button
             type="button"
@@ -181,11 +222,131 @@ export default function ProfilePage() {
           exit={{ opacity: 0, y: -6 }}
           transition={{ duration: 0.15 }}
         >
-          <EmptyState
-            title={`No ${activeTab} yet`}
-            description="Content will populate once posts and media are added."
-          />
+          {postsPending ? (
+            <div className="-mx-4 grid grid-cols-3 gap-0.5 sm:mx-0">
+              <Skeleton className="aspect-square w-full rounded-none" />
+              <Skeleton className="aspect-square w-full rounded-none" />
+              <Skeleton className="aspect-square w-full rounded-none" />
+            </div>
+          ) : tabPosts.length === 0 ? (
+            <EmptyState
+              title={`No ${activeTab} yet`}
+              description="Content will populate once posts and media are added."
+            />
+          ) : (
+            <div className="-mx-4 grid grid-cols-3 gap-0.5 sm:mx-0">
+              {tabPosts.map((post) => {
+                const media = post.media[0];
+                const thumbUrl = media?.urls?.thumb ?? media?.urls?.medium ?? media?.urls?.original;
+                return (
+                  <Link
+                    key={post.id}
+                    to={`/posts/${encodeURIComponent(String(post.id))}`}
+                    className="relative aspect-square overflow-hidden bg-surface"
+                  >
+                    {thumbUrl ? (
+                      media?.kind === 'video' ? (
+                        <video
+                          src={thumbUrl}
+                          muted
+                          playsInline
+                          preload="metadata"
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <img
+                          src={thumbUrl}
+                          alt={post.caption || 'Post'}
+                          loading="lazy"
+                          className="h-full w-full object-cover"
+                        />
+                      )
+                    ) : (
+                      <div className="flex h-full items-center justify-center p-2 text-center text-xs text-muted">
+                        {post.caption}
+                      </div>
+                    )}
+                    {post.media.length > 1 ? (
+                      <Layers
+                        className="absolute top-2 right-2 h-4 w-4 text-white drop-shadow"
+                        aria-hidden="true"
+                      />
+                    ) : null}
+                  </Link>
+                );
+              })}
+            </div>
+          )}
         </motion.div>
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {shareOpen ? (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setShareOpen(false)}
+            className="fixed inset-0 z-50 flex items-end justify-center bg-bg/60 p-4 backdrop-blur-sm sm:items-center"
+          >
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Share profile"
+              initial={{ y: 24, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: 24, opacity: 0 }}
+              transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-sm space-y-4 rounded-2xl border border-border bg-surface-elevated p-5 shadow-md"
+            >
+              <div className="flex items-center justify-between">
+                <h2 className="text-base font-bold text-fg">Share profile</h2>
+                <button
+                  type="button"
+                  aria-label="Close"
+                  onClick={() => setShareOpen(false)}
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-full text-muted hover:bg-surface hover:text-fg"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+
+              <div className="flex items-center gap-2 rounded-xl border border-border bg-surface px-3 py-2">
+                <span className="min-w-0 flex-1 truncate text-xs text-muted">{shareUrl}</span>
+                <button
+                  type="button"
+                  onClick={handleCopyLink}
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-cta px-3 py-1.5 text-xs font-semibold text-cta-fg"
+                >
+                  {copied ? (
+                    <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                  ) : (
+                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                  <span>{copied ? 'Copied' : 'Copy'}</span>
+                </button>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <a
+                  href={`https://wa.me/?text=${encodeURIComponent(`Check out @${displayUsername} on Lumen: ${shareUrl}`)}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex min-h-10 items-center justify-center rounded-xl border border-border bg-surface text-xs font-semibold text-fg hover:bg-border/30"
+                >
+                  WhatsApp
+                </a>
+                <a
+                  href={`mailto:?subject=${encodeURIComponent(`${displayUsername} on Lumen`)}&body=${encodeURIComponent(shareUrl)}`}
+                  className="flex min-h-10 items-center justify-center rounded-xl border border-border bg-surface text-xs font-semibold text-fg hover:bg-border/30"
+                >
+                  Email
+                </a>
+              </div>
+            </motion.div>
+          </motion.div>
+        ) : null}
       </AnimatePresence>
     </div>
   );

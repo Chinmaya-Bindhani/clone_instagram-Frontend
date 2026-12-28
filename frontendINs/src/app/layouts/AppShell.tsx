@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { ChevronDown, Heart, LogOut, Menu, Monitor, Moon, Plus, Search, Sun } from 'lucide-react';
-import { Suspense } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { NAV_ITEMS } from '@/app/layouts/navItems';
 import { Avatar, Button, Skeleton } from '@/components';
@@ -21,6 +21,16 @@ const THEME_ICON = {
   system: Monitor,
 } as const;
 
+function getRouteOrder(pathname: string): number {
+  if (pathname.startsWith('/profile')) {
+    return NAV_ITEMS.findIndex((item) => item.to.startsWith('/profile'));
+  }
+  const idx = NAV_ITEMS.findIndex((item) =>
+    item.to === '/' ? pathname === '/' : pathname.startsWith(item.to),
+  );
+  return idx === -1 ? NAV_ITEMS.length : idx;
+}
+
 export function AppShell() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -30,6 +40,41 @@ export function AppShell() {
 
   const ThemeIcon = THEME_ICON[theme];
   const mobileBottomItems = NAV_ITEMS.filter((item) => item.showOnMobileBottom);
+  const [navHidden, setNavHidden] = useState(false);
+  const lastScrollY = useRef(0);
+  const [routeDir, setRouteDir] = useState(() => ({
+    path: pathname,
+    order: getRouteOrder(pathname),
+    dir: 1,
+  }));
+
+  if (pathname !== routeDir.path) {
+    const nextOrder = getRouteOrder(pathname);
+    setRouteDir({
+      path: pathname,
+      order: nextOrder,
+      dir: nextOrder >= routeDir.order ? 1 : -1,
+    });
+  }
+
+  useEffect(() => {
+    lastScrollY.current = window.scrollY || document.documentElement.scrollTop;
+    const onScroll = () => {
+      const currentY = window.scrollY || document.documentElement.scrollTop;
+      const delta = currentY - lastScrollY.current;
+      if (currentY < 24) {
+        setNavHidden(false);
+      } else if (delta > 6) {
+        setNavHidden(true);
+      } else if (delta < -6) {
+        setNavHidden(false);
+      }
+      lastScrollY.current = currentY;
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [pathname]);
 
   const handleLogout = () => {
     logoutMutation.mutate(undefined, {
@@ -38,7 +83,7 @@ export function AppShell() {
   };
 
   return (
-    <div className="min-h-dvh bg-bg text-fg">
+    <div className="min-h-dvh overflow-x-clip bg-bg text-fg">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-brand focus:px-3 focus:py-2 focus:text-sm focus:text-brand-fg"
@@ -108,7 +153,11 @@ export function AppShell() {
       </aside>
 
       {/* Mobile Top Header */}
-      <header className="pt-safe sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border/60 bg-bg/75 px-4 backdrop-blur-xl backdrop-saturate-150 md:hidden">
+      <motion.header
+        animate={{ y: navHidden ? -64 : 0, opacity: navHidden ? 0 : 1 }}
+        transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+        className="pt-safe sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border/60 bg-bg/75 px-4 backdrop-blur-xl backdrop-saturate-150 md:hidden"
+      >
         <NavLink
           to="/create"
           aria-label="Create"
@@ -122,7 +171,15 @@ export function AppShell() {
             <span className="max-w-44 truncate">{user.username}</span>
             <ChevronDown className="h-4 w-4 text-muted" aria-hidden="true" />
           </div>
-        ) : null}
+        ) : (
+          <NavLink
+            to="/"
+            style={{ fontFamily: 'var(--font-brand)' }}
+            className="absolute left-1/2 -translate-x-1/2 text-[28px] leading-none tracking-wide text-fg"
+          >
+            Lumen
+          </NavLink>
+        )}
 
         <div className="flex items-center gap-1.5">
           {!pathname.startsWith('/profile') ? (
@@ -152,7 +209,7 @@ export function AppShell() {
             </NavLink>
           )}
         </div>
-      </header>
+      </motion.header>
 
       {/* Main Content + Desktop Suggestions Rail */}
       <div className="pb-24 md:pl-20 md:pb-0 xl:pl-60">
@@ -166,7 +223,12 @@ export function AppShell() {
                 </div>
               }
             >
-              <Outlet />
+              <div
+                key={`${pathname}-${routeDir.dir}`}
+                className={routeDir.dir > 0 ? 'page-slide-next' : 'page-slide-prev'}
+              >
+                <Outlet />
+              </div>
             </Suspense>
           </main>
 

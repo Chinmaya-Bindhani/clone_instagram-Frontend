@@ -30,6 +30,10 @@
 }
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
   html,
   body {
     background-color: var(--color-bg);
@@ -56,6 +60,36 @@
 
 @utility pt-safe {
   padding-top: env(safe-area-inset-top);
+}
+
+@keyframes page-slide-next {
+  from {
+    transform: translate3d(24%, 0, 0);
+    opacity: 0.4;
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes page-slide-prev {
+  from {
+    transform: translate3d(-24%, 0, 0);
+    opacity: 0.4;
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+.page-slide-next {
+  animation: page-slide-next 0.22s cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+.page-slide-prev {
+  animation: page-slide-prev 0.22s cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {

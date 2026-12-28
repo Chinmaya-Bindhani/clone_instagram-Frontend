@@ -9,3 +9,5 @@ export const ResetPasswordPage = lazy(() => import('@/features/auth/pages/ResetP
 export const ProfilePage = lazy(() => import('@/features/profile/pages/ProfilePage'));
 export const SettingsPage = lazy(() => import('@/features/settings/pages/SettingsPage'));
 export const CreatePostPage = lazy(() => import('@/features/post/pages/CreatePostPage'));
+export const FeedPage = lazy(() => import('@/features/feed/pages/FeedPage'));
+export const PostDetailPage = lazy(() => import('@/features/post/pages/PostDetailPage'));

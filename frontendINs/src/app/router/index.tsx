@@ -2,8 +2,10 @@ import { createBrowserRouter } from 'react-router-dom';
 import { AppShell } from '@/app/layouts/AppShell';
 import {
   CreatePostPage,
+  FeedPage,
   ForgotPasswordPage,
   LoginPage,
+  PostDetailPage,
   ProfilePage,
   ResetPasswordPage,
   RoutePlaceholder,
@@ -33,9 +35,11 @@ export const router = createBrowserRouter([
     children: [
       {
         index: true,
-        element: (
-          <RoutePlaceholder title="Home Feed" description="Feed and Stories arrive in Phase 3." />
-        ),
+        element: <FeedPage />,
+      },
+      {
+        path: 'posts/:id',
+        element: <PostDetailPage />,
       },
       {
         path: 'explore',

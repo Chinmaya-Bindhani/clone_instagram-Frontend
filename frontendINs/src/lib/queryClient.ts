@@ -14,8 +14,9 @@ export const queryKeys = {
   auth: {
     me: ['auth', 'me'] as const,
   },
-  feed: {
-    all: ['feed'] as const,
+  posts: {
+    all: ['posts'] as const,
+    detail: (id: string) => ['posts', id] as const,
   },
   explore: {
     all: ['explore'] as const,

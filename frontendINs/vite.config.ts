@@ -11,7 +11,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       devOptions: {
-        enabled: true,
+        enabled: false,
       },
       manifest: {
         name: 'Lumen',
@@ -47,6 +47,22 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': path.resolve(import.meta.dirname, './src'),
+    },
+  },
+  build: {
+    rolldownOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return;
+          if (id.includes('framer-motion')) return 'motion';
+          if (id.includes('react-router')) return 'router';
+          if (id.includes('@tanstack') || id.includes('axios') || id.includes('zustand')) {
+            return 'data';
+          }
+          if (id.includes('lucide-react')) return 'icons';
+          return 'vendor';
+        },
+      },
     },
   },
   test: {
