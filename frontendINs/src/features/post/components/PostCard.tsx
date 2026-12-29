@@ -1,3 +1,4 @@
+import { motion } from 'framer-motion';
 import {
   Bookmark,
   ChevronLeft,
@@ -13,9 +14,11 @@ import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Avatar } from '@/components';
 import { useCurrentUser } from '@/features/auth/hooks/useAuth';
-import { useDeletePostMutation } from '@/features/post/hooks/usePosts';
+import { CommentsSheet } from '@/features/post/components/CommentsSheet';
+import { FeedVideo } from '@/features/post/components/FeedVideo';
+import { useDeletePostMutation, useTogglePostLikeMutation } from '@/features/post/hooks/usePosts';
 import type { Post } from '@/features/post/types/post.types';
-import { cn } from '@/lib/utils';
+import { cn, formatHandle } from '@/lib/utils';
 
 interface PostCardProps {
   post: Post;
@@ -37,14 +40,16 @@ function formatRelativeTime(iso?: string): string {
 export function PostCard({ post, isDetail = false }: PostCardProps) {
   const { data: currentUser } = useCurrentUser();
   const deleteMutation = useDeletePostMutation();
+  const likeMutation = useTogglePostLikeMutation();
   const [expanded, setExpanded] = useState(false);
+  const [commentsOpen, setCommentsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const carouselRef = useRef<HTMLDivElement>(null);
 
-  const authorName = post.author.username;
+  const authorName = formatHandle(post.author.username, currentUser, post.author.id);
   const avatarUrl = post.author.avatar_url ?? null;
   const mediaItems = post.media ?? [];
-  const isOwner = Boolean(currentUser && currentUser.username === authorName);
+  const isOwner = Boolean(currentUser && String(post.author.id) === currentUser.id);
 
   const caption = post.caption ?? '';
   const isLongCaption = caption.length > 90 && !expanded && !isDetail;
@@ -116,15 +121,18 @@ export function PostCard({ post, isDetail = false }: PostCardProps) {
             className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {mediaItems.map((item) => {
-              const url = item.urls?.medium ?? item.urls?.original ?? item.urls?.thumb;
+              const isVideoItem = item.kind === 'video';
+              const url = isVideoItem
+                ? (item.urls?.mp4_720 ?? item.urls?.original)
+                : (item.urls?.medium ?? item.urls?.original ?? item.urls?.thumb);
               if (!url) return null;
               return (
                 <div
                   key={item.id}
                   className="flex w-full shrink-0 snap-center items-center justify-center"
                 >
-                  {item.kind === 'video' ? (
-                    <video src={url} controls playsInline className="max-h-[34rem] w-full bg-bg" />
+                  {isVideoItem ? (
+                    <FeedVideo src={url} poster={item.urls?.thumb} />
                   ) : (
                     <img
                       src={url}
@@ -191,26 +199,42 @@ export function PostCard({ post, isDetail = false }: PostCardProps) {
       {/* Action Bar */}
       <div className="flex items-center justify-between px-3.5 pt-2.5 text-fg">
         <div className="flex items-center gap-4">
-          <span className="inline-flex items-center gap-1.5">
-            <Heart
-              className={cn('h-6 w-6', post.is_liked && 'fill-danger text-danger')}
-              aria-hidden="true"
-            />
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.82 }}
+            aria-label={post.is_liked ? 'Unlike' : 'Like'}
+            disabled={likeMutation.isPending}
+            onClick={() => likeMutation.mutate(String(post.id))}
+            className="inline-flex items-center gap-1.5 disabled:opacity-60"
+          >
+            <motion.span
+              key={String(post.is_liked)}
+              initial={{ scale: 0.75 }}
+              animate={{ scale: 1 }}
+              transition={{ type: 'spring', stiffness: 500, damping: 20 }}
+            >
+              <Heart
+                className={cn('h-6 w-6', post.is_liked && 'fill-danger text-danger')}
+                aria-hidden="true"
+              />
+            </motion.span>
             {post.like_count > 0 ? (
               <span className="text-xs font-semibold">{post.like_count}</span>
             ) : null}
-          </span>
+          </motion.button>
 
-          <Link
-            to={`/posts/${encodeURIComponent(String(post.id))}`}
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.85 }}
             aria-label="Comments"
+            onClick={() => setCommentsOpen(true)}
             className="inline-flex items-center gap-1.5"
           >
             <MessageCircle className="h-6 w-6" aria-hidden="true" />
             {post.comment_count > 0 ? (
               <span className="text-xs font-semibold">{post.comment_count}</span>
             ) : null}
-          </Link>
+          </motion.button>
 
           <Repeat2 className="h-6 w-6" aria-hidden="true" />
           <Send className="h-5 w-5" aria-hidden="true" />
@@ -250,6 +274,12 @@ export function PostCard({ post, isDetail = false }: PostCardProps) {
 
         <p className="text-[11px] text-muted">{formatRelativeTime(post.created_at)}</p>
       </div>
+
+      <CommentsSheet
+        open={commentsOpen}
+        postId={String(post.id)}
+        onClose={() => setCommentsOpen(false)}
+      />
     </article>
   );
 }

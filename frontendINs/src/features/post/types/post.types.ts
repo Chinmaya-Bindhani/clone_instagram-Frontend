@@ -8,6 +8,7 @@ export interface PostMediaUrls {
   thumb?: string;
   medium?: string;
   original?: string;
+  mp4_720?: string;
 }
 
 export interface PostMedia {
@@ -39,4 +40,26 @@ export interface CreatePostRequest {
 
 export interface UpdatePostRequest {
   caption?: string;
+}
+
+// TODO(BACKEND): Confirm exact response fields from POST /upload/posts/<pk>/like/.
+export interface PostLikeResponse {
+  is_liked?: boolean;
+  liked?: boolean;
+  like_count?: number;
+}
+
+export interface PostComment {
+  id: number | string;
+  user: PostAuthor;
+  text: string;
+  parent_id: number | null;
+  reply_to: string | null;
+  reply_count: number;
+  created_at: string;
+}
+
+export interface CreateCommentRequest {
+  text: string;
+  parent_id?: number | null;
 }

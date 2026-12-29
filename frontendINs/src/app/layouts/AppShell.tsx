@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { motion, useScroll, useSpring } from 'framer-motion';
 import { ChevronDown, Heart, LogOut, Menu, Monitor, Moon, Plus, Search, Sun } from 'lucide-react';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
@@ -40,6 +40,8 @@ export function AppShell() {
 
   const ThemeIcon = THEME_ICON[theme];
   const mobileBottomItems = NAV_ITEMS.filter((item) => item.showOnMobileBottom);
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, { stiffness: 300, damping: 32, restDelta: 0.001 });
   const [navHidden, setNavHidden] = useState(false);
   const lastScrollY = useRef(0);
   const [routeDir, setRouteDir] = useState(() => ({
@@ -84,6 +86,11 @@ export function AppShell() {
 
   return (
     <div className="min-h-dvh overflow-x-clip bg-bg text-fg">
+      <motion.div
+        aria-hidden="true"
+        style={{ scaleX }}
+        className="fixed top-0 right-0 left-0 z-50 h-0.5 origin-left bg-brand"
+      />
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-brand focus:px-3 focus:py-2 focus:text-sm focus:text-brand-fg"

@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import { Button, Input } from '@/components';
+import { WebGLBackdrop } from '@/features/auth/components/WebGLBackdrop';
 import { useLoginMutation, useSignupMutation } from '@/features/auth/hooks/useAuth';
 import {
   loginSchema,
@@ -62,8 +63,9 @@ export function AuthPromptSheet({ initialMode = 'login', onClose }: AuthPromptSh
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-end justify-center bg-bg/50 backdrop-blur-md sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-bg/35 backdrop-blur-md sm:items-center sm:p-4"
     >
+      <WebGLBackdrop />
       <motion.div
         role="dialog"
         aria-modal="true"

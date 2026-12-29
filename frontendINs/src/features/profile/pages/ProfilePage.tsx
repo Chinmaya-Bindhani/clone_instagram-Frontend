@@ -154,7 +154,7 @@ export default function ProfilePage() {
           </div>
         </div>
 
-        {isOwnProfile ? <p className="text-sm text-fg">{user.email}</p> : null}
+        {isOwnProfile ? <p className="text-sm text-fg">@{user.username}</p> : null}
 
         <div className="flex items-center gap-2">
           <motion.button
@@ -245,22 +245,12 @@ export default function ProfilePage() {
                     className="relative aspect-square overflow-hidden bg-surface"
                   >
                     {thumbUrl ? (
-                      media?.kind === 'video' ? (
-                        <video
-                          src={thumbUrl}
-                          muted
-                          playsInline
-                          preload="metadata"
-                          className="h-full w-full object-cover"
-                        />
-                      ) : (
-                        <img
-                          src={thumbUrl}
-                          alt={post.caption || 'Post'}
-                          loading="lazy"
-                          className="h-full w-full object-cover"
-                        />
-                      )
+                      <img
+                        src={thumbUrl}
+                        alt={post.caption || 'Post'}
+                        loading="lazy"
+                        className="h-full w-full object-cover"
+                      />
                     ) : (
                       <div className="flex h-full items-center justify-center p-2 text-center text-xs text-muted">
                         {post.caption}

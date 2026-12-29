@@ -1,7 +1,20 @@
+import { motion } from 'framer-motion';
 import { EmptyState, ErrorState, Skeleton } from '@/components';
 import { PostCard } from '@/features/post/components/PostCard';
 import { usePostsQuery } from '@/features/post/hooks/usePosts';
 import { getApiErrorMessage } from '@/lib/apiError';
+
+const listVariants = {
+  hidden: {},
+  show: {
+    transition: { staggerChildren: 0.05 },
+  },
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 12 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.22 } },
+};
 
 export default function FeedPage() {
   const { data: posts, isPending, isError, error, refetch } = usePostsQuery();
@@ -35,10 +48,17 @@ export default function FeedPage() {
   }
 
   return (
-    <div className="divide-y divide-border/50 sm:space-y-5 sm:divide-y-0">
+    <motion.div
+      variants={listVariants}
+      initial="hidden"
+      animate="show"
+      className="divide-y divide-border/50 sm:space-y-5 sm:divide-y-0"
+    >
       {posts.map((post) => (
-        <PostCard key={post.id} post={post} />
+        <motion.div key={post.id} variants={itemVariants}>
+          <PostCard post={post} />
+        </motion.div>
       ))}
-    </div>
+    </motion.div>
   );
 }

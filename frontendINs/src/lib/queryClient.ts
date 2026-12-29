@@ -17,6 +17,8 @@ export const queryKeys = {
   posts: {
     all: ['posts'] as const,
     detail: (id: string) => ['posts', id] as const,
+    comments: (postId: string) => ['posts', postId, 'comments'] as const,
+    replies: (commentId: string) => ['comments', commentId, 'replies'] as const,
   },
   explore: {
     all: ['explore'] as const,

@@ -1,6 +1,7 @@
 import { ArrowLeft } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Button, ErrorState, Skeleton } from '@/components';
+import { CommentsPanel } from '@/features/post/components/CommentsPanel';
 import { PostCard } from '@/features/post/components/PostCard';
 import { usePostDetailQuery } from '@/features/post/hooks/usePosts';
 import { getApiErrorMessage } from '@/lib/apiError';
@@ -28,7 +29,12 @@ export default function PostDetailPage() {
           onRetry={() => refetch()}
         />
       ) : (
-        <PostCard post={post} isDetail />
+        <>
+          <PostCard post={post} isDetail />
+          <section aria-label="Comments" className="pt-2">
+            <CommentsPanel postId={id} />
+          </section>
+        </>
       )}
     </div>
   );
